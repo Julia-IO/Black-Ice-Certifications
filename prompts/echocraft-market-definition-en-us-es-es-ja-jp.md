@@ -69,8 +69,39 @@ Leave out any term the ontology already disambiguates. If the ontology has no en
 - **Before submitting, self-check each file:** (1) word count ≤ 700; (2) every line is a rule or an example; (3) nothing duplicates the ontology, product facts or another section; (4) no sources, statistics, dates or availability status; (5) no hedging words.
 
 ## With Black Ice MCP connected
-1. Run `get_market_profile` for each locale. If the market is **not configured** or returns an error, stop for that locale and report it. Don't draft against a market that doesn't exist.
-2. Keep existing content that is still valid and compact; rewrite the rest.
-3. Run `check_term` on each ambiguity candidate. Drop terms the ontology already disambiguates.
-4. Run `check_market_availability` for Distribution, sound packs and AI Style Transfer. Use the result to shape rules (e.g. don't promote an unavailable feature), but **don't write the availability status into the definition**.
-5. Submit with `propose_market_profile`, using the nine section titles above exactly. Put the sources, unverified points and ontology gaps in `reason` (≤ 1,000 characters).
+Locale codes in Black Ice are lowercase: `en-us`, `es-es`, `ja-jp`.
+
+### 1. Check which markets exist (do this first, for each locale)
+- Run `get_market_profile`.
+  - **Profile returned** → the market exists. Follow **Path A**.
+  - **Not configured / not found** → the market is missing. Follow **Path B**. Don't stop, and don't treat this as a failure.
+  - **Any other error** (auth, timeout, server error) → stop for that locale and report the exact error. Don't propose a market because a call failed.
+- Run `list_my_proposals` (status `pending`). If a `propose_market` or `propose_market_profile` for the locale is already pending, don't submit a duplicate. Report it and move on.
+- A workspace with **no markets yet** is a valid starting state: every locale goes through Path B.
+
+### 2. Do the shared checks (both paths)
+- Run `check_term` on each ambiguity candidate. Drop terms the ontology already disambiguates. Ontology terms work without a market, so run this even when no market exists.
+- Run `check_market_availability` for Distribution, sound packs and AI Style Transfer. If the market doesn't exist yet, availability can't be read: write the conditional rule ("Never promote X unless it is marked available for this market.") and note in `reason` that availability still has to be set.
+- Use availability to shape rules, but **don't write the availability status into the definition**.
+
+### Path A: the market exists → `propose_market_profile`
+1. Keep existing content that is still valid and compact; rewrite the rest.
+2. Submit with `propose_market_profile`, using the section titles that `get_market_profile` returns. Map the nine sections above onto them; if the workspace has a separate **Terminology Rules** section, put the ambiguity rules there instead of in Output Constraints. Only the sections you name are replaced.
+3. Put the sources, unverified points and ontology gaps in `reason` (≤ 1,000 characters).
+
+### Path B: the market is missing → `propose_market`
+1. Draft the full definition from Step 2 anyway. There's no existing content to keep.
+2. Submit **one** `propose_market` call per locale that carries the definition, so the reviewer gets the market and its definition together:
+   - `locale`: `es-es` / `ja-jp`
+   - `name`: `Spanish (Spain)` / `Japanese (Japan)`
+   - `native_name`: `Español (España)` / `日本語 (日本)`
+   - `markdown`: the definition as `## Section title` blocks, using the nine section titles above
+   - `reason` (≤ 1,000 characters): start with "Market missing from workspace; proposing it with its definition." Then the sources, unverified points, ontology gaps and availability still to set.
+3. Don't call `propose_market_profile` for a market that doesn't exist yet; it will be refused. The definition sent with `propose_market` appears as its own review card once a person accepts the market.
+4. **en-US is the source locale.** `propose_market` always adds a *target* market. If `en-us` is missing, don't propose it: check whether the workspace's source language is already English (e.g. `en`), and report it so a person decides. Still draft the en-US definition and return it in your answer so it isn't lost.
+
+### 3. Report back
+End with one line per locale:
+- `locale` — path taken (profile update / new market proposed / skipped) — what is now pending review — anything a person must do (accept the market, plan market limit, set availability, decide on en-US).
+
+Nothing is live until a person accepts it in **AI Changes**. Market limits on the plan apply at acceptance, so a proposed market may be refused there; say so if several markets are proposed at once.
