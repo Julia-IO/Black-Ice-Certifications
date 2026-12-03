@@ -30,10 +30,14 @@ Precision beats recall: an ontology with a few true links is useful; one with ma
 2. Run `list_classes` (en-us) to see how concepts are grouped.
 3. Run `list_relationship_types` to get each type's slug, label, direction and inverse label.
 4. Run `list_relationships` (en-us) for the links that already exist, and `list_my_proposals` (status `pending`) for links and types already waiting for review. Never propose either of them again.
+5. Pick the phase:
+   - **Phase 1: no types yet** (`list_relationship_types` returns an empty list). This is a valid starting state, not an error. Links can't be sent until a person accepts at least one type, so this run **proposes the types** and drafts the links to send later.
+   - **Phase 2: types exist.** Reuse them, propose any missing ones, and send the links whose types are accepted.
+   - If types you proposed earlier are still pending, say so and don't propose them again. Send only the links whose types are accepted.
 
 ## Step 2: Choose the relationship types
 1. **Reuse existing types** wherever one fits. Read each type's description; don't stretch a type beyond it.
-2. Propose a **new type** only if it would carry **at least 3** relationships and no existing type fits. Likely needs for Echocraft (check, don't assume):
+2. Propose a **new type** only if it would carry **at least 3** relationships and no existing type fits. In Phase 1 every type is new: draft the links first (Step 3), then keep only the types that carry 3+ of them. Start small: 3–6 types that cover most links beat a long catalog. Likely needs for Echocraft (check, don't assume):
    - `part_of` / Has part: a component inside a larger thing (Piano Roll → Creation domain; Creator Pro → Creator plan family).
    - `requires`: the source doesn't work without the target (a collaboration feature → Project).
    - `variant_of`: a specialized form of the same thing. Plan tiers are **not** variants of each other (Creator Pro is not a variant of Creator Starter); they are separate products in one family (`part_of`).
@@ -69,10 +73,12 @@ Then ask: **"Should I propose the [Z] new types and send the [X] relationships f
 ## Step 5: Submit (only after confirmation)
 1. **New types:** call `create_relationship_type` once per new type, with `value`, `label`, `directionality`, `inverse_label` (if bidirectional), `description` and a `reason`.
 2. **Links using existing types:** call `add_relationship` for each, with `relationship_type` (the slug), `source_concept_id` and `target_concept_id` (ids, not names, to avoid matching the wrong concept), `conditions` if any, and a `reason` (≤ 1,000 characters) that gives the evidence.
-3. **Links using new types:** the type must be accepted first. Check with `list_relationship_types`; if it isn't there yet, don't submit those links. Return them in the report as ready to send once the type is accepted.
+3. **Links using new types:** the type must be accepted first. Check with `list_relationship_types`; if it isn't there yet, don't submit those links. Return them in the report as ready to send once the type is accepted. In Phase 1 this is every link: the run ends after the types are proposed.
 
 ## Step 6: Confirm
 Report what was sent: proposal ids for each new type, how many links were queued per type, the links held back for unaccepted types, and anything refused, with the exact error. Remind the user that nothing is binding until a person accepts the types and relationships in **AI Changes**.
+
+After Phase 1, end with the next step: "Accept the relationship types in AI Changes, then run this prompt again to send the [X] drafted links." Return the held-back links as a table (type | source id | target id | conditions | reason) so the next run can send them without drafting them again, and recheck them against the ontology first.
 
 ## Constraints
 - Precision first: if you're unsure a link passes all five tests, leave it out and list it among the rejected links.
