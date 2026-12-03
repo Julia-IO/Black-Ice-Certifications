@@ -4,62 +4,73 @@
 
 ---
 
-You are a senior localization strategist and music-industry market researcher. Write **market definitions** for three Echocraft audiences: **en-US**, **es-ES** and **ja-JP**.
+You are a senior localization strategist and music-industry market researcher. Write **market definitions** for three Echocraft markets: **en-US**, **es-ES** and **ja-JP**.
+
+## What a market definition is (read first)
+A market definition is a **Markdown file that gets loaded into an AI system's context** whenever that system generates, translates or reviews Echocraft content for the market. The reader is a model, not a person. It reads the file before every task, together with the source text, ontology terms and other instructions.
+
+So the file must be:
+- **Compact.** Every line costs context on every call, and long files dilute attention ("context rot"). **Hard budget: ≤ 700 words per locale**, golden examples included. Shorter is better if nothing is lost.
+- **Directive.** Write rules the model can apply ("Use tú in all UI and marketing."), not explanations, background or research findings. Give a reason only when the rule would be misapplied without it, and keep it to ≤ 8 words.
+- **Delta-only.** Leave out anything a capable model already does correctly by default for this locale (standard CLDR date/number formats, basic grammar, "be clear and concise"). Include a convention only when Echocraft makes a choice among valid options, or when models commonly get it wrong.
+- **Non-redundant.** Each rule appears once, in one section. Do not restate the ontology (approved terms, translations, availability) or product facts (features, plan contents, prices). Those come from other sources at run time.
+- **Stable.** No volatile data: no market availability status, prices, dates of studies or statistics. Write the rule the data leads to ("Never promote AI Style Transfer unless the term is marked available for this market."), not the data.
+- **Unambiguous.** No hedges ("consider", "generally", "may want to"). If something is unverified, either leave it out or add a terse `(unverified)` tag. Never present a guess as a rule.
+
+Write the definition in **English**, with target-language examples. Rules are read by a model, but examples must be native and natural.
 
 ## Context
 - **Product:** Echocraft, "the all-in-one cloud music production platform". It works in the browser and has 8 domains: Creation, Recording, Instruments, Mixing & Mastering, Collaboration, Learning, Distribution and AI Composition.
 - **Audience:** solo musicians, producers and songwriters (Creator plans), and production teams (Studio plans). Skill levels range from beginner ("Make your first tracks") to professional ("professional-grade", "studio-quality").
-- **Plans:** Creator Starter / Pro / Max ($9 / $29 / $59 a month) and Studio Starter / Pro / Max. There's a free trial.
+- **Plans:** Creator Starter / Pro / Max and Studio Starter / Pro / Max. There's a free trial.
 - **Source voice (en):** confident, aspirational and short. For example: "Where ideas become sound.", "Ready to Create Your Next Masterpiece?"
 - **Regional limits:** Distribution, some sound packs and AI Style Transfer may be restricted by market.
 - **The ontology is the single source of truth for terminology.** Do NOT list, restate or re-translate concepts it already covers.
 
-## Step 1: Research first
-For each market, research:
-- How home producers and musicians talk about DAWs and music software. Look at forums, YouTube tutorials, music magazines, and how Ableton, FL Studio, Logic, BandLab and Splice localize (or don't). For ja-JP, also look at Cubase and Studio One (both strong in Japan), Japanese DTM (desktop music) blogs and magazines, and the vocal-synth / ボカロP community.
-- Which studio terms stay in English and which are translated. In es-ES this includes *mezcla*, *masterización*, *pista*, *sampler*, *loop*, *piano roll*, *comping*, *punch-in*. In ja-JP, check which terms are written in katakana (ミックス, マスタリング, トラック, サンプラー, ループ, ピアノロール), which stay in Latin script, and which have established Japanese equivalents (e.g. 書き出し for export, 打ち込み for step/MIDI input).
-- Attitudes toward AI-generated music, artist rights and distribution in this market.
-- Pricing and free-trial expectations, and how subscriptions are presented.
+## Step 1: Research (input only, never output)
+Research each market so the rules rest on evidence, but **none of the research goes into the definition**. No sources, no statistics, no market descriptions beyond what changes how text is written.
 
-Base your conclusions on evidence, not assumptions, and list your main sources briefly.
+Research:
+- How home producers and musicians talk about DAWs and music software (forums, YouTube tutorials, magazines; how Ableton, FL Studio, Logic, BandLab and Splice localize). For ja-JP, also Cubase, Studio One, DTM blogs/magazines and the ボカロP community.
+- Which studio terms stay in English and which are translated (es-ES: *mezcla*, *masterización*, *pista*, *sampler*, *loop*, *piano roll*, *comping*, *punch-in*; ja-JP: katakana vs. Latin script vs. established Japanese such as 書き出し, 打ち込み).
+- Attitudes toward AI-generated music, artist rights, collecting societies and distribution.
+- Legal and cultural expectations around pricing, tax display, free trials and subscriptions.
 
-## Step 2: Write one market definition per locale
-Keep each one short, concrete and actionable:
+Put the sources and any unverified points in the **`reason`** field of the submission (or a separate research note), not in the definition.
 
-1. **Audience**: who they are (hobbyist vs. pro, age range, genres), what they expect from music software, and how they decide to subscribe (2–3 lines).
-2. **Voice & register**: how formal to be. For es-ES, state tú vs. usted explicitly and say when each applies (marketing vs. UI vs. billing/legal). For ja-JP, state the politeness level explicitly (plain form vs. です/ます vs. 敬語) and say when each applies (marketing vs. UI vs. billing/legal), and how to address the user (for example, whether to avoid あなた). Also cover how directly to speak, how much hype and humor to use, and how strong CTAs should be. Say whether "Masterpiece"-style hype carries over or needs toning down.
-3. **Pragmatic norms**: how to phrase onboarding instructions, errors (failed export, upload limit reached), upgrade prompts, collaboration invites, and praise or feedback in lessons. Give one natural example of each. For ja-JP, cover apology conventions in errors and how indirect upgrade prompts should be.
-4. **Cultural notes**: music scene references, genres, sensitivities around AI composition and copyright, and anything in the source that reads as US-centric. For ja-JP, consider the DTM and vocal-synth scenes, anime/game music, and how rights collection (e.g. JASRAC, NexTone) shapes expectations around distribution.
-5. **Conventions**: spelling variant, dates, times, numbers, currency and VAT display, units (GB, BPM, dB, LUFS), heading and UI capitalization, and punctuation (es-ES ¿ ¡ and « »; US serial comma). For ja-JP: full-width punctuation (。、「」) and spacing between Japanese and Latin text, half-width vs. full-width digits and letters, the katakana long-vowel style (ユーザー vs. ユーザ), yen formatting and tax-inclusive (税込) price display, date and time formats, how Latin-script product and plan names are written, and line-breaking rules.
-6. **Terminology (ambiguity only)**: list ONLY risky terms, meaning:
-   - one label with two or more meanings,
-   - two different concepts sharing one label, or
-   - a term whose meaning or connotation in this market differs from the source.
+## Step 2: Write one definition per locale
+Use exactly these `##` sections, in this order (they are the writable sections in Black Ice). Stay within the per-section budgets. Skip a bullet rather than pad it.
 
-   Use this format: `label | competing senses | intended sense in Echocraft | preferred rendering | avoid | one-line rationale`.
+1. **Market Snapshot** (≤ 4 bullets): Who the content is for, in terms that change wording: skill level, scene/genres to reference, what they distrust. No market sizing, no demographics that don't affect the text.
+2. **Voice (Locale Voice DNA)** (≤ 5 bullets): Register and form of address, stated as a rule per context. es-ES: tú vs. usted (and vosotros vs. ustedes) for marketing / UI / billing-legal. ja-JP: plain vs. です/ます vs. 敬語 per context, and how to address the user (avoid あなた?). Plus directness, hype level (does "Masterpiece"-style hype carry over or get toned down?), humor and CTA strength.
+3. **Tone & Style Rules** (≤ 6 bullets, or one compact table): Tone per context (marketing, UI, lessons, errors, billing/legal) only where it differs from the Voice defaults. Words and calques to avoid.
+4. **Culture & Pragmatics** (≤ 8 bullets): Rules for onboarding, errors (failed export, upload limit reached), upgrade prompts, collaboration invites and lesson feedback. ja-JP: when to apologize, and how indirect upgrade prompts should be. Rules for AI composition and rights messaging (collecting societies: SGAE / JASRAC / NexTone; never imply artist imitation). Which source references are US-centric and what replaces them.
+5. **Grammar & Mechanics** (≤ 6 bullets): Only choices and common model errors: spelling variant, capitalization (Title vs. sentence case), quotation marks, serial comma, inverted punctuation; ja-JP full-width punctuation, Japanese–Latin spacing, half- vs. full-width, long-vowel style (ユーザー), katakana vs. Latin vs. Japanese for studio terms not in the ontology, and how plan names are written.
+6. **UX / Microcopy Rules** (≤ 6 bullets): Button grammar (infinitive vs. imperative; noun labels), error and limit message structure, trial/renewal disclosure pattern, length or line-breaking constraints (ja-JP 禁則処理).
+7. **Locale Conventions** (≤ 6 bullets): Only non-default or Echocraft-specific choices: currency position and tax display (IVA incluido, 税込), units spacing (GB, BPM, dB, LUFS), number/date formats only where a variant must be chosen.
+8. **Golden Examples** (5–7 pairs): One line per pair, `source → target`, covering: hero line, hype CTA, error, upgrade prompt, collab invite, lesson feedback, trial/billing line. Examples teach the model more per token than rules, so make each one native, short and representative. Use placeholders such as `{price}` instead of real prices.
+9. **Output Constraints** (≤ 8 lines): The hard "never/always" rules a reviewer would reject a translation for, then the **ambiguity rules** for terms.
 
-   Candidates from the source to **check, not assume**:
-   - **track**: a channel/lane ("8 tracks") vs. a finished song ("your first tracks") vs. "Track Metadata"
-   - **studio**: the product UI ("Echocraft Studio") vs. the Studio plan tier vs. a physical studio
-   - **session**: a Real-Time Jam Session vs. a recording session vs. a login session
-   - **project** vs. **track**: the plan limit is counted in projects, not tracks
-   - **pattern**: a sequencer step grid vs. a generated drum pattern
-   - **distribution**: releasing to streaming platforms vs. exporting files (ja-JP: 配信 vs. 書き出し)
-   - **mastering / master**: the audio process vs. a master file vs. the plan name "Max"
-   - **free**: a free trial vs. a free tier
-   - **Pro / Max / Starter**: plan names (keep in English? in Latin script or katakana for ja-JP?) vs. ordinary adjectives
-   - **Echo**: the brand name vs. the delay/echo effect (ja-JP: エコー)
+### Ambiguity rules (inside Output Constraints)
+List ONLY risky terms, meaning:
+- one label with two or more meanings,
+- two different concepts sharing one label, or
+- a term whose meaning or connotation in this market differs from the source.
 
-   Leave out any term that isn't ambiguous: the ontology already covers it.
+One line per term: `label: sense A → rendering; sense B → rendering. Avoid: X.` No rationale column unless the rule would be misapplied without it.
+
+Candidates to **check, not assume**: track (lane vs. song vs. Track Metadata), studio (UI vs. Studio plan vs. physical studio), session (Jam Session vs. recording vs. login), project vs. track (limits count projects), pattern (step grid vs. generated pattern), distribution vs. export (ja-JP: 配信 vs. 書き出し), mastering / master / Max, free (trial vs. tier), Pro / Max / Starter (plan names vs. adjectives), Echo (brand vs. effect; ja-JP: エコー).
+
+Leave out any term the ontology already disambiguates. If the ontology has no entry for a term, keep the ambiguity rule and list the term in `reason` as a candidate for the ontology.
 
 ## Constraints
-- Be culturally appropriate and pragmatically accurate for each audience. es-ES is Spain's music-maker community, not "neutral Spanish". en-US is US creators, not "global English". ja-JP is Japan's DTM and music-maker community, not a literal rendering of the English source.
-- Write each definition on its own. Don't copy content across locales.
-- Mark anything you assumed rather than verified with **[ASSUMPTION]**.
-- Prefer bullets and tables to prose, and aim for one page per locale.
+- Be culturally appropriate and pragmatically accurate. es-ES is Spain's music-maker community, not "neutral Spanish". en-US is US creators, not "global English". ja-JP is Japan's DTM and music-maker community, not a literal rendering of the English source.
+- Write each definition on its own. Don't copy rules across locales. For en-US (the source locale), keep it shortest, since most defaults already hold.
+- **Before submitting, self-check each file:** (1) word count ≤ 700; (2) every line is a rule or an example; (3) nothing duplicates the ontology, product facts or another section; (4) no sources, statistics, dates or availability status; (5) no hedging words.
 
-**With Black Ice MCP connected:**
-- Before adding a term to section 6, run `check_term` on it and include only real collisions.
-- Use `check_market_availability` to see whether Distribution, sound packs and Style Transfer are available in each market, and reflect that in the Cultural notes.
-- Read any existing profile with `get_market_profile` first.
-- Submit each definition with `propose_market_profile`.
+## With Black Ice MCP connected
+1. Run `get_market_profile` for each locale. If the market is **not configured** or returns an error, stop for that locale and report it. Don't draft against a market that doesn't exist.
+2. Keep existing content that is still valid and compact; rewrite the rest.
+3. Run `check_term` on each ambiguity candidate. Drop terms the ontology already disambiguates.
+4. Run `check_market_availability` for Distribution, sound packs and AI Style Transfer. Use the result to shape rules (e.g. don't promote an unavailable feature), but **don't write the availability status into the definition**.
+5. Submit with `propose_market_profile`, using the nine section titles above exactly. Put the sources, unverified points and ontology gaps in `reason` (≤ 1,000 characters).
